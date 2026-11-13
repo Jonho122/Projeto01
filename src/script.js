@@ -1,6 +1,6 @@
 // Dados do projeto 
 const nomeProjeto = "Planejador de Economia Pessoal";
-const depositos = [180, 220, 150, 390, 260, 200];       
+const depositos = [180, 220, 150, 390, 260, 200,];       
 const valorMinimo = 150;                               
 const meta = 1400;                                     
 

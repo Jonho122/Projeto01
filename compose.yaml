@@ -11,3 +11,4 @@ services:
           path: ./css/input.css
         - action: rebuild
           path: ./css/style.css
+      
