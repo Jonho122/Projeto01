@@ -70,7 +70,8 @@ function classificarProgresso(percentual: number): StatusMeta {
 // Cálculos 
 
 const total = calcularTotal(depositos);
-const media = total / depositos.length;
+const confirmados = depositos.filter(d => d.confirmado);
+const media = confirmados.length > 0 ? total / confirmados.length : 0;
 const quantidadeNoMinimo = contarDepositosNoMinimo(depositos, valorMinimo);
 const diferenca = meta - total;
 const percentual = (total / meta) * 100;
