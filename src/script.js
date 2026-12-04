@@ -1,7 +1,19 @@
 "use strict";
+const textoStatus = {
+    "meta-alcancada": "Meta atingida",
+    "em-andamento": "No caminho",
+    "inicio": "Iniciando",
+};
 // Dados do projeto 
 const nomeProjeto = "Planejador de Economia Pessoal";
-const depositos = [180, 220, 150, 390, 260, 200,];
+const depositos = [
+    { id: 1, descricao: "Depósito 1", valor: 180, confirmado: true },
+    { id: 2, descricao: "Depósito 2", valor: 220, confirmado: true },
+    { id: 3, descricao: "Depósito 3", valor: 150, confirmado: true },
+    { id: 4, descricao: "Depósito 4", valor: 390, confirmado: true },
+    { id: 5, descricao: "Depósito 5", valor: 260, confirmado: true },
+    { id: 6, descricao: "Depósito 6", valor: 200, confirmado: true },
+];
 const valorMinimo = 150;
 const meta = 1400;
 // Funções
@@ -10,15 +22,17 @@ function formatarReais(valor) {
 }
 function calcularTotal(lista) {
     let total = 0;
-    for (const valor of lista) {
-        total += valor;
+    for (const deposito of lista) {
+        if (deposito.confirmado) {
+            total += deposito.valor;
+        }
     }
     return total;
 }
 function contarDepositosNoMinimo(lista, minimo) {
     let quantidade = 0;
-    for (const valor of lista) {
-        if (valor >= minimo) {
+    for (const deposito of lista) {
+        if (deposito.confirmado && deposito.valor >= minimo) {
             quantidade++;
         }
     }
@@ -26,13 +40,13 @@ function contarDepositosNoMinimo(lista, minimo) {
 }
 function classificarProgresso(percentual) {
     if (percentual >= 100) {
-        return "Meta atingida";
+        return "meta-alcancada";
     }
     else if (percentual >= 50) {
-        return "No caminho";
+        return "em-andamento";
     }
     else {
-        return "Iniciando";
+        return "inicio";
     }
 }
 function obterElemento(id) {
@@ -57,12 +71,12 @@ console.log(`Média por depósito: ${formatarReais(media)}`);
 console.log(`Depósitos com pelo menos ${formatarReais(valorMinimo)}: ${quantidadeNoMinimo} de ${depositos.length}`);
 console.log(`Diferença até a meta: ${formatarReais(Math.abs(diferenca))}`);
 console.log(`Meta atingida? ${metaAtingida}`);
-console.log(`Classificação: ${classificacao} (${percentual.toFixed(1)}%)`);
+console.log(`Classificação: ${textoStatus[classificacao]} (${percentual.toFixed(1)}%)`);
 // Interface 
 obterElemento("meta-texto").textContent = formatarReais(meta);
 obterElemento("minimo-texto").textContent = formatarReais(valorMinimo);
 for (let i = 0; i < depositos.length; i++) {
-    obterElemento(`valor-${i + 1}`).textContent = formatarReais(depositos[i]);
+    obterElemento(`valor-${i + 1}`).textContent = formatarReais(depositos[i].valor);
 }
 obterElemento("resultado-total").textContent = formatarReais(total);
 obterElemento("resultado-media").textContent = formatarReais(media);
@@ -70,4 +84,4 @@ obterElemento("resultado-minimo").textContent = `${quantidadeNoMinimo} de ${depo
 obterElemento("rotulo-diferenca").textContent = metaAtingida ? "Acima da meta" : "Falta para a meta";
 obterElemento("resultado-diferenca").textContent = formatarReais(Math.abs(diferenca));
 obterElemento("resultado-percentual").textContent = `${percentual.toFixed(1).replace(".", ",")}%`;
-obterElemento("resultado-classificacao").textContent = classificacao;
+obterElemento("resultado-classificacao").textContent = textoStatus[classificacao];
