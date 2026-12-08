@@ -21,6 +21,7 @@
         <ul class="flex flex-wrap gap-2 font-medium text-sm">
           <li><a href="#proposito" class="px-3 py-2 rounded-lg transition-all focus:outline-none focus-visible:ring-2">Propósito</a></li>
           <li><a href="#dicas" class="px-3 py-2 rounded-lg transition-all focus:outline-none focus-visible:ring-2">Dicas</a></li>
+          <li><a href="#depositar" class="px-3 py-2 rounded-lg transition-all focus:outline-none focus-visible:ring-2">Depositar</a></li>
           <li><a href="#resultados" class="px-3 py-2 rounded-lg transition-all  focus:outline-none focus-visible:ring-2">Resultados</a></li>
           <li><a href="#dados" class="px-3 py-2 rounded-lg transition-all focus:outline-none focus-visible:ring-2">Dados</a></li>
         </ul>
@@ -33,9 +34,7 @@
        <section id="proposito" aria-labelledby="t-proposito" class="p-8 rounded-2xl shadow-sm border transition-all hover:shadow-md ">
       <h2 id="t-proposito" class="mb-3 text-2xl font-bold tracking-tight">Para que serve</h2>
       <p class="max-w-prose leading-relaxed">
-        Esta página reúne seis valores guardados em depósitos recentes e os compara com uma meta de economia.
-        A referência usada é uma <strong>meta de <span id="meta-texto" class="font-semibold">R$ 0,00</span></strong> e um
-        <strong>depósito mínimo de <span id="minimo-texto" class="font-semibold">R$ 0,00</span></strong>. O progresso é classificado
+        Esta página reúne os valores dos seus depósitos e os compara com uma meta de economia. O progresso é classificado
         como Iniciando (abaixo de 50% da meta), No caminho (de 50% a 99%) ou Meta atingida (100% ou mais).
       </p>
     </section>
@@ -59,6 +58,76 @@
           <h3 class="mb-2 font-bold text-base">Anote seus gastos</h3>
           <p class="text-sm leading-relaxed">Registrar tudo mostra para onde o dinheiro realmente vai.</p>
         </article>
+      </div>
+    </section>
+
+      <section id="depositar" aria-labelledby="t-depositar">
+        <h2 id="t-depositar" class="mb-2 text-2xl font-bold tracking-tight">Seus depósitos e sua meta</h2>
+        <p class="mb-6 max-w-prose">Defina quanto quer economizar e informe cada depósito feito na poupança. Os valores que você adicionar serão usados nos cálculos abaixo.</p>
+        <div class="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:shadow-md">
+        <div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
+
+          <div class="flex flex-col gap-1">
+            <label for="meta-valor" class="text-xs font-bold uppercase tracking-wider text-slate-500">Meta de economia (R$)</label>
+            <input
+              id="meta-valor"
+              type="number"
+              min="1"
+              step="0.01"
+              inputmode="decimal"
+              placeholder="ex:1400,00"
+              class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-800 placeholder:text-slate-400 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-secundaria"
+            >
+          </div>
+
+          <button
+            id="meta-salvar"
+            type="button"
+            class="rounded-xl bg-secundaria px-6 py-3 font-semibold text-white shadow-sm transition-all hover:bg-principal hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-secundaria focus-visible:ring-offset-2"
+          >
+            Salvar meta
+          </button>
+        </div>
+
+        <div id="meta-mensagem" role="status" aria-live="polite" class="mt-4 min-h-5 text-sm font-medium text-red-600"></div>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:shadow-md">
+        <div class="grid gap-4 md:grid-cols-[1fr_12rem_auto] md:items-end">
+
+          <div class="flex flex-col gap-1">
+            <label for="deposito-descricao" class="text-xs font-bold uppercase tracking-wider text-slate-500">Descrição</label>
+            <input
+              id="deposito-descricao"
+              type="text"
+              placeholder="Ex.: Salário de dezembro"
+              class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-800 placeholder:text-slate-400 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-secundaria"
+            >
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label for="deposito-valor" class="text-xs font-bold uppercase tracking-wider text-slate-500">Valor (R$)</label>
+            <input
+              id="deposito-valor"
+              type="number"
+              min="0"
+              step="0.01"
+              inputmode="decimal"
+              placeholder="0,00"
+              class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-800 placeholder:text-slate-400 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-secundaria"
+            >
+          </div>
+
+          <button
+            id="deposito-adicionar"
+            type="button"
+            class="rounded-xl bg-principal px-6 py-3 font-semibold text-white shadow-sm transition-all hover:bg-secundaria hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-secundaria focus-visible:ring-offset-2"
+          >
+            Adicionar
+          </button>
+        </div>
+
+        <div id="deposito-mensagem" role="status" aria-live="polite" class="mt-4 min-h-5 text-sm font-medium text-red-600"></div>
       </div>
     </section>
 
@@ -92,18 +161,15 @@
       </div>
     </section>
 
-    <section id="dados" aria-labelledby="t-dados">
-      <h2 id="t-dados" class="mb-2 text-2xl font-bold tracking-tight">Os seis depósitos analisados</h2>
-      <p class="mb-6 max-w-prose">Cada valor abaixo é um depósito feito na poupança, em reais. Eles são a base de todos os cálculos.</p>
-      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <li class="flex items-center justify-between rounded-xl border px-5 py-4 shadow-sm transition-all hover:shadow-md"><span>Depósito 1</span><strong id="valor-1" class="text-lg font-bold">-</strong></li>
-        <li class="flex items-center justify-between rounded-xl border px-5 py-4 shadow-sm transition-all hover:shadow-md"><span>Depósito 2</span><strong id="valor-2" class="text-lg font-bold">-</strong></li>
-        <li class="flex items-center justify-between rounded-xl border px-5 py-4 shadow-sm transition-all hover:shadow-md"><span>Depósito 3</span><strong id="valor-3" class="text-lg font-bold">-</strong></li>
-        <li class="flex items-center justify-between rounded-xl border px-5 py-4 shadow-sm transition-all hover:shadow-md"><span>Depósito 4</span><strong id="valor-4" class="text-lg font-bold">-</strong></li>
-        <li class="flex items-center justify-between rounded-xl border px-5 py-4 shadow-sm transition-all hover:shadow-md"><span>Depósito 5</span><strong id="valor-5" class="text-lg font-bold">-</strong></li>
-        <li class="flex items-center justify-between rounded-xl border px-5 py-4 shadow-sm transition-all hover:shadow-md"><span>Depósito 6</span><strong id="valor-6" class="text-lg font-bold">-</strong></li>
-        
-      </ul>
+      <section id="dados" aria-labelledby="t-dados">
+        <h2 id="t-dados" class="mb-2 text-2xl font-bold tracking-tight">Depósitos analisados</h2>
+        <p class="mb-6 max-w-prose">Cada card abaixo é um depósito feito na poupança, em reais. Eles são a base de todos os cálculos. Ao excluir um card, os resultados são recalculados na hora.</p>
+
+        <ul id="lista-depositos" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></ul>
+
+        <div id="lista-vazia" class="hidden rounded-xl border border-dashed border-slate-300 bg-white px-5 py-8 text-center text-sm font-medium text-slate-500">
+          Nenhum depósito cadastrado. Adicione um depósito para começar os cálculos.
+        </div>
     </section>
 
   </main>
