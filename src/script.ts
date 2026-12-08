@@ -15,7 +15,7 @@ const textoStatus: Record<StatusMeta, string> = {
 };
 
 // Dados do projeto
-const nomeProjeto = "Planejador de Economia Pessoal";
+
 let depositos: Deposito[] = [
   { id: 1, descricao: "Economia inicial", valor: 180, confirmado: true },
   { id: 2, descricao: "Economia inicial", valor: 220, confirmado: true },
@@ -25,7 +25,55 @@ let depositos: Deposito[] = [
   { id: 6, descricao: "Economia inicial", valor: 200, confirmado: true },
 ];
 const valorMinimo = 150;
-const meta = 1400;
+let meta = 1400;
+
+// Armazenamento no navegador
+const CHAVE_DEPOSITOS = "projeto01:depositos";
+const CHAVE_META = "projeto01:meta";
+
+function ehDeposito(item: unknown): item is Deposito {
+  if (typeof item !== "object" || item === null) {
+    return false;
+  }
+  const d = item as Record<string, unknown>;
+  return (
+    typeof d.id === "number" &&
+    typeof d.descricao === "string" &&
+    typeof d.valor === "number" &&
+    typeof d.confirmado === "boolean"
+  );
+}
+
+function salvarDados(): void {
+  try {
+    localStorage.setItem(CHAVE_DEPOSITOS, JSON.stringify(depositos));
+    localStorage.setItem(CHAVE_META, String(meta));
+  } catch {
+    // Se o navegador bloquear o armazenamento, o site continua funcionando sem salvar.
+  }
+}
+
+function carregarDados(): void {
+  try {
+    const textoDepositos = localStorage.getItem(CHAVE_DEPOSITOS);
+    if (textoDepositos !== null) {
+      const lido: unknown = JSON.parse(textoDepositos);
+      if (Array.isArray(lido)) {
+        depositos = lido.filter(ehDeposito);
+      }
+    }
+
+    const textoMeta = localStorage.getItem(CHAVE_META);
+    if (textoMeta !== null) {
+      const metaLida = Number(textoMeta);
+      if (Number.isFinite(metaLida) && metaLida > 0) {
+        meta = metaLida;
+      }
+    }
+  } catch {
+    // Dados corrompidos: mantém os valores de exemplo.
+  }
+}
 
 // Funções de cálculo
 function formatarReais(valor: number): string {
@@ -62,7 +110,7 @@ function classificarProgresso(percentual: number): StatusMeta {
   }
 }
 
-// Funções da tela
+// Funções de acesso ao HTML
 function obterElemento(id: string): HTMLElement {
   const elemento = document.getElementById(id);
   if (elemento === null) {
@@ -71,6 +119,22 @@ function obterElemento(id: string): HTMLElement {
   return elemento;
 }
 
+function obterInput(id: string): HTMLInputElement {
+  const elemento = obterElemento(id);
+  if (!(elemento instanceof HTMLInputElement)) {
+    throw new Error(`O elemento "${id}" não é um campo <input>.`);
+  }
+  return elemento;
+}
+
+function mostrarMensagem(id: string, texto: string, erro: boolean): void {
+  const mensagem = obterElemento(id);
+  mensagem.textContent = texto;
+  mensagem.classList.toggle("text-red-600", erro);
+  mensagem.classList.toggle("text-emerald-700", !erro);
+}
+
+// Funções da lista
 function criarCardDeposito(deposito: Deposito, posicao: number): HTMLLIElement {
   const card = document.createElement("li");
   card.className =
@@ -116,11 +180,54 @@ function renderizarLista(): void {
   obterElemento("lista-vazia").classList.toggle("hidden", depositos.length > 0);
 }
 
+// Ações do usuário
 function excluirDeposito(id: number): void {
   depositos = depositos.filter((deposito) => deposito.id !== id);
+  salvarDados();
   atualizarTela();
 }
 
+function adicionarDeposito(): void {
+  const campoDescricao = obterInput("deposito-descricao");
+  const campoValor = obterInput("deposito-valor");
+
+  const valor = Math.round(campoValor.valueAsNumber * 100) / 100;
+  if (!Number.isFinite(valor) || valor <= 0) {
+    mostrarMensagem("deposito-mensagem", "Informe um valor maior que zero.", true);
+    campoValor.focus();
+    return;
+  }
+
+  const descricao = campoDescricao.value.trim() || "Sem descrição";
+  const novoId = depositos.reduce((maior, d) => Math.max(maior, d.id), 0) + 1;
+
+  depositos.push({ id: novoId, descricao, valor, confirmado: true });
+
+  campoDescricao.value = "";
+  campoValor.value = "";
+  campoDescricao.focus();
+  mostrarMensagem("deposito-mensagem", `Depósito de ${formatarReais(valor)} adicionado.`, false);
+  salvarDados();
+  atualizarTela();
+}
+
+function salvarMeta(): void {
+  const campoMeta = obterInput("meta-valor");
+  const novaMeta = Math.round(campoMeta.valueAsNumber * 100) / 100;
+
+  if (!Number.isFinite(novaMeta) || novaMeta <= 0) {
+    mostrarMensagem("meta-mensagem", "Informe uma meta maior que zero.", true);
+    campoMeta.focus();
+    return;
+  }
+
+  meta = novaMeta;
+  mostrarMensagem("meta-mensagem", `Meta atualizada para ${formatarReais(meta)}.`, false);
+  salvarDados();
+  atualizarTela();
+}
+
+// Atualização da tela
 function atualizarTela(): void {
   // Cálculos
   const total = calcularTotal(depositos);
@@ -133,7 +240,8 @@ function atualizarTela(): void {
   const classificacao = classificarProgresso(percentual);
 
   // Console
-  console.log(`Projeto: ${nomeProjeto}`);
+  // Console
+
   console.log(`Total guardado: ${formatarReais(total)}`);
   console.log(`Média por depósito: ${formatarReais(media)}`);
   console.log(`Depósitos com pelo menos ${formatarReais(valorMinimo)}: ${quantidadeNoMinimo} de ${depositos.length}`);
@@ -156,5 +264,23 @@ function atualizarTela(): void {
   obterElemento("resultado-classificacao").textContent = textoStatus[classificacao];
 }
 
+// Eventos
+function aoApertarEnter(idCampo: string, acao: () => void): void {
+  obterInput(idCampo).addEventListener("keydown", (evento) => {
+    if (evento.key === "Enter") {
+      evento.preventDefault();
+      acao();
+    }
+  });
+}
+
+obterElemento("deposito-adicionar").addEventListener("click", adicionarDeposito);
+obterElemento("meta-salvar").addEventListener("click", salvarMeta);
+aoApertarEnter("deposito-descricao", adicionarDeposito);
+aoApertarEnter("deposito-valor", adicionarDeposito);
+aoApertarEnter("meta-valor", salvarMeta);
+
 // Início
+carregarDados();
+obterInput("meta-valor").value = String(meta);
 atualizarTela();
