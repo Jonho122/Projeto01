@@ -227,6 +227,89 @@ function salvarMeta(): void {
   atualizarTela();
 }
 
+// Simulador de novo depósito
+type EstadoPrevia = "normal" | "sucesso" | "erro";
+
+const classesPrevia: Record<EstadoPrevia, string> = {
+  normal: "border-slate-200 bg-slate-50 text-slate-700",
+  sucesso: "border-emerald-200 bg-emerald-50 text-emerald-800",
+  erro: "border-red-200 bg-red-50 text-red-700",
+};
+
+function mostrarPrevia(linhas: string[], estado: EstadoPrevia): void {
+  const previa = obterElemento("deposito-previa");
+  previa.className = `mt-4 rounded-xl border px-4 py-3 text-sm font-medium ${classesPrevia[estado]}`;
+  previa.replaceChildren(
+    ...linhas.map((texto) => {
+      const paragrafo = document.createElement("p");
+      paragrafo.textContent = texto;
+      return paragrafo;
+    }),
+  );
+}
+
+function esconderPrevia(): void {
+  const previa = obterElemento("deposito-previa");
+  previa.className = "hidden";
+  previa.replaceChildren();
+}
+
+function simularDeposito(): void {
+  const campoValor = obterInput("deposito-valor");
+
+  if (campoValor.value.trim() === "") {
+    esconderPrevia();
+    return;
+  }
+
+  const valor = Math.round(campoValor.valueAsNumber * 100) / 100;
+  if (!Number.isFinite(valor) || valor <= 0) {
+    mostrarPrevia(["Informe um valor maior que zero para simular."], "erro");
+    return;
+  }
+
+  // O rascunho nasce com confirmado: false, então ainda não entra em nenhum total.
+  const descricao = obterInput("deposito-descricao").value.trim() || "Sem descrição";
+  const rascunho: Deposito = { id: 0, descricao, valor, confirmado: false };
+
+  const totalAtual = calcularTotal(depositos);
+  const totalSimulado = calcularTotal([...depositos, { ...rascunho, confirmado: true }]);
+  const faltaHoje = meta - totalAtual;
+  const faltaDepois = meta - totalSimulado;
+  const percentual = (totalSimulado / meta) * 100;
+  const status = textoStatus[classificarProgresso(percentual)];
+
+  let linhaHoje = `Hoje faltam ${formatarReais(faltaHoje)} para a meta.`;
+  if (faltaHoje === 0) {
+    linhaHoje = "A meta já foi atingida.";
+  } else if (faltaHoje < 0) {
+    linhaHoje = `A meta já foi atingida (${formatarReais(Math.abs(faltaHoje))} acima).`;
+  }
+
+  const sobra =
+    faltaDepois === 0
+      ? "a meta será atingida exatamente."
+      : `a meta será atingida, ficando ${formatarReais(Math.abs(faltaDepois))} acima.`;
+
+  if (faltaDepois > 0) {
+    mostrarPrevia(
+      [
+        linhaHoje,
+        `Com este depósito de ${formatarReais(valor)}, faltarão ${formatarReais(faltaDepois)} (${percentual.toFixed(1).replace(".", ",")}% da meta, ${status}).`,
+      ],
+      "normal",
+    );
+  } else {
+    mostrarPrevia(
+      [
+        linhaHoje,
+        `Com este depósito de ${formatarReais(valor)}, ${sobra}`,
+      ],
+      "sucesso",
+    );
+  }
+}
+
 // Atualização da tela
 function atualizarTela(): void {
   // Cálculos
@@ -240,7 +323,7 @@ function atualizarTela(): void {
   const classificacao = classificarProgresso(percentual);
 
   // Console
-  // Console
+  
 
   console.log(`Total guardado: ${formatarReais(total)}`);
   console.log(`Média por depósito: ${formatarReais(media)}`);
@@ -262,6 +345,9 @@ function atualizarTela(): void {
   obterElemento("resultado-diferenca").textContent = formatarReais(Math.abs(diferenca));
   obterElemento("resultado-percentual").textContent = `${percentual.toFixed(1).replace(".", ",")}%`;
   obterElemento("resultado-classificacao").textContent = textoStatus[classificacao];
+
+  // Mantém a prévia do simulador coerente com os novos totais
+  simularDeposito();
 }
 
 // Eventos
@@ -276,6 +362,7 @@ function aoApertarEnter(idCampo: string, acao: () => void): void {
 
 obterElemento("deposito-adicionar").addEventListener("click", adicionarDeposito);
 obterElemento("meta-salvar").addEventListener("click", salvarMeta);
+obterInput("deposito-valor").addEventListener("input", simularDeposito);
 aoApertarEnter("deposito-descricao", adicionarDeposito);
 aoApertarEnter("deposito-valor", adicionarDeposito);
 aoApertarEnter("meta-valor", salvarMeta);

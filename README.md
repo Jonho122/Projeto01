@@ -5,6 +5,7 @@ Aplicação web leve e responsiva para acompanhar depósitos de poupança e comp
 ## Funcionalidades
 
 - Cadastro de depósitos com descrição e valor.
+- Simulador: ao digitar o valor, a página mostra quanto faltará para a meta antes de confirmar o depósito.
 - Cards numerados (Depósito 1, 2, 3...) com botão para excluir.
 - Meta de economia editável pelo usuário.
 - Cálculo de total guardado, média por depósito, depósitos que atingiram o mínimo, diferença para a meta, percentual e classificação (Iniciando, No caminho ou Meta atingida).

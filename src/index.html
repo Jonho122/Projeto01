@@ -125,9 +125,12 @@
             type="button"
             class="rounded-xl bg-principal px-6 py-3 font-semibold text-white shadow-sm transition-all hover:bg-secundaria hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-secundaria focus-visible:ring-offset-2"
           >
-            Adicionar
+            Confirmar depósito
           </button>
         </div>
+
+        <!-- Simulador: mostra quanto faltará para a meta ANTES de confirmar o depósito -->
+        <div id="deposito-previa" role="status" aria-live="polite" class="hidden"></div>
 
         <div id="deposito-mensagem" role="status" aria-live="polite" class="mt-4 min-h-5 text-sm font-medium text-red-600"></div>
       </div>
