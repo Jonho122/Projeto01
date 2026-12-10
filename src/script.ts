@@ -8,6 +8,7 @@ interface Deposito {
 
 type StatusMeta = "meta-alcancada" | "em-andamento" | "inicio";
 
+
 const textoStatus: Record<StatusMeta, string> = {
   "meta-alcancada": "Meta atingida",
   "em-andamento": "No caminho",
@@ -135,6 +136,8 @@ function mostrarMensagem(id: string, texto: string, erro: boolean): void {
 }
 
 // Funções da lista
+
+// Cria lista de depósitos no HTML sem inserir na tela. A inserção é feita em renderizarLista().
 function criarCardDeposito(deposito: Deposito, posicao: number): HTMLLIElement {
   const card = document.createElement("li");
   card.className =
@@ -169,6 +172,7 @@ function criarCardDeposito(deposito: Deposito, posicao: number): HTMLLIElement {
   return card;
 }
 
+// Renderiza a lista de depósitos na tela, apagando o conteúdo anterior para alterar.
 function renderizarLista(): void {
   const lista = obterElemento("lista-depositos");
   lista.replaceChildren();
@@ -236,6 +240,7 @@ const classesPrevia: Record<EstadoPrevia, string> = {
   erro: "border-red-200 bg-red-50 text-red-700",
 };
 
+// Define classes e insere linhas de texto na prévia do simulador.
 function mostrarPrevia(linhas: string[], estado: EstadoPrevia): void {
   const previa = obterElemento("deposito-previa");
   previa.className = `mt-4 rounded-xl border px-4 py-3 text-sm font-medium ${classesPrevia[estado]}`;
@@ -247,7 +252,7 @@ function mostrarPrevia(linhas: string[], estado: EstadoPrevia): void {
     }),
   );
 }
-
+//  Se não houver linhas, a prévia é escondida.
 function esconderPrevia(): void {
   const previa = obterElemento("deposito-previa");
   previa.className = "hidden";
